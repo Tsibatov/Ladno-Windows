@@ -1,0 +1,16 @@
+/.build/
+/dist/
+/.vs/
+**/__pycache__/
+*.pyc
+*.user
+*.obj
+*.pdb
+*.log
+*.zip
+*.exe
+*.dll
+*.ini
+*.env
+.env.*
+personal.tsv

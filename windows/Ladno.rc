@@ -1,0 +1,54 @@
+#pragma code_page(65001)
+#include <windows.h>
+#include "resources.h"
+
+1 ICON "../.build/windows/auto.ico"
+2 ICON "../.build/windows/manual.ico"
+3 ICON "../.build/windows/pause.ico"
+4 ICON "../.build/windows/warning.ico"
+101 RCDATA "../Sources/LadnoCore/Resources/words.tsv"
+
+1 VERSIONINFO
+FILEVERSION 0,2,0,0
+PRODUCTVERSION 0,2,0,0
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "FileDescription", "Ладно · RU/EN keyboard layout correction"
+            VALUE "FileVersion", "0.2.0"
+            VALUE "LegalCopyright", "Copyright (c) 2026 Tsibatov"
+            VALUE "OriginalFilename", "Ladno.exe"
+            VALUE "ProductName", "Ladno"
+            VALUE "ProductVersion", "0.2.0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END
+
+ID_GUIDE DIALOGEX 0, 0, 316, 219
+STYLE DS_SETFONT | DS_CENTER | WS_CAPTION | WS_SYSMENU | WS_POPUP
+CAPTION "Ладно"
+FONT 9, "Segoe UI", 400, 0, 1
+BEGIN
+    LTEXT "Проверка раскладки", ID_HEADING, 14, 11, 195, 17
+    RTEXT "", ID_MODE, 194, 14, 108, 12
+    LTEXT "Выберите пример и нажмите пробел в поле ввода.", -1, 14, 34, 288, 12
+    PUSHBUTTON "ghbdtn   →   привет", ID_ENGLISH, 14, 50, 141, 21
+    PUSHBUTTON "руддщ   →   hello", ID_RUSSIAN, 161, 50, 141, 21
+    EDITTEXT ID_PREVIEW, 14, 78, 288, 21, ES_AUTOHSCROLL
+    LTEXT "", ID_EXAMPLE, 14, 104, 221, 12
+    RTEXT "", ID_CURRENT, 233, 104, 69, 12
+    LTEXT "Исправить слово или выделение\r\nВернуть слово и раскладку", -1, 14, 122, 191, 23
+    RTEXT "", ID_HOTKEYS, 205, 122, 97, 23
+    LTEXT "Нужны раскладки США и Русская (ПК). Закройте другие переключатели. Автозамена работает в полях Windows Edit и RichEdit.", -1, 14, 148, 288, 30
+    CONTROL "", -1, "Static", SS_ETCHEDHORZ, 0, 181, 316, 1
+    LTEXT "Настройки — в меню значка «Л» в трее.", -1, 14, 193, 195, 14
+    DEFPUSHBUTTON "Готово", IDOK, 212, 188, 90, 22
+END

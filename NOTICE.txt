@@ -1,0 +1,24 @@
+Ladno for Windows
+
+The Ladno source code and original vocabulary are distributed under the MIT
+License. See LICENSE. The following components have their own terms.
+
+common.tsv
+  Based on FrequencyWords by Hermit Dave, using OpenSubtitles 2018 (OPUS).
+  https://github.com/hermitdave/FrequencyWords/tree/525f9b560de45753a5ea01069454e72e9aa541c6/content/2018
+  https://opus.nlpl.eu/OpenSubtitles2018.php
+  Ladno filters the Russian and English lists by alphabet, length, frequency
+  and repeated letters, adds Russian spelling variants, removes counts and
+  sorts the results. This separate data file remains under CC BY-SA 4.0.
+  https://creativecommons.org/licenses/by-sa/4.0/
+
+swiftCore.dll, swiftWinSDK.dll
+  Swift runtime, Swift project authors. Apache License 2.0 with Runtime
+  Library Exception. See Swift-LICENSE.txt in the Windows distribution.
+  https://github.com/swiftlang/swift/tree/swift-6.2.3-RELEASE
+
+msvcp140.dll, vcruntime140.dll, vcruntime140_1.dll
+  Microsoft Visual C++ runtime. Copyright Microsoft Corporation.
+  Unmodified Microsoft runtime components distributed with the Windows
+  application under the applicable Microsoft Software License Terms.
+  https://learn.microsoft.com/visualstudio/releases/2022/redistribution

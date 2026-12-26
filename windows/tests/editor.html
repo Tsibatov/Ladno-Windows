@@ -1,0 +1,137 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>LadnoFixture</title>
+<div id="host"></div>
+<input id="other" value="keep">
+<script>
+"use strict";
+// The harness receives only an enumerated state, never the field contents.
+const mode = location.hash.slice(1);
+const lateSelection = mode.startsWith("late-") || mode === "undo-late";
+let delivered = false;
+const simple = ["password", "readonly", "textarea"].includes(mode);
+const locked = mode === "password" || mode === "readonly";
+const interrupted = ["race", "late", "character", "focus"].includes(mode);
+const samples = {
+    salam: ["cfkfv", "салам"], hey: ["рун", "hey"], hi: ["рш", "hi"], hai: ["[fq", "хай"],
+    "quick-salam": ["cfkfv cfkfv", "салам салам"], "quick-hey": ["рун рун", "hey hey"],
+    "quick-hi": ["рш рш", "hi hi"], "quick-hai": ["[fq [fq", "хай хай"],
+    "quick-mixed": ["cfkfv rfr ltkf", "салам как дела"],
+    "quick-break": ["ghbdtn ghbdtn", "ghbdtn привет"], "quick-field": ["ghbdtn ghbdtn", "ghbdtn привет"],
+    "quick-keep": ["cfkfv ghbdtn", "cfkfv привет"]
+};
+const prefix = mode.startsWith("quick-") ? "привет cfkfv " :
+               samples[mode] || ["empty", "ignored", "collision-empty"].includes(mode) ? "" :
+               mode === "collision-repeat" ? "ghbdtn ".repeat(6) : "письмо ghbdtn ";
+const [wrong, right] = samples[mode] || (mode === "reverse" ? ["руддщ", "hello"] : ["ghbdtn", "привет"]);
+const separator = mode.startsWith("manual") ? "" : " ";
+const suffix = mode === "middle" ? " after" : "";
+const original = prefix + wrong + separator;
+const fixed = prefix + right + separator;
+const initial = locked ? original : interrupted ? prefix + wrong : prefix;
+let field = document.createElement(locked ? "input" : simple ? "textarea" : "div");
+const other = document.getElementById("other");
+field.id = "ladno";
+field.spellcheck = false;
+field.autofocus = true;
+document.getElementById("host").append(field);
+if (simple) {
+    if (mode === "password") field.type = "password";
+    if (mode === "readonly") field.readOnly = true;
+    field.value = initial + suffix;
+    field.focus();
+    field.setSelectionRange(initial.length, initial.length);
+} else {
+    field.contentEditable = "true";
+    field.setAttribute("role", "textbox");
+    field.setAttribute("aria-multiline", "true");
+    field.style.whiteSpace = "pre-wrap";
+    const p = field.appendChild(document.createElement("p"));
+    p.textContent = initial + suffix;
+    if (!p.firstChild) p.appendChild(document.createElement("br"));
+    field.focus();
+    getSelection().collapse(initial ? p.firstChild : p, initial.length);
+}
+function report() {
+    const text = (simple ? field.value : field.textContent).replaceAll("\u00a0", " ");
+    let position = field.selectionStart;
+    let collapsed = field.selectionEnd === position;
+    if (!simple) {
+        const s = getSelection();
+        if (!s.rangeCount) return;
+        const before = s.getRangeAt(0).cloneRange();
+        before.selectNodeContents(field);
+        if (field.contains(s.focusNode)) before.setEnd(s.focusNode, s.focusOffset);
+        position = before.toString().length;
+        collapsed = s.isCollapsed;
+    }
+    const matches = t => text === t + suffix && collapsed && position === t.length;
+    let state = "busy";
+    if (mode === "late-other" && delivered && text === original && !collapsed &&
+        position === prefix.length && getSelection().toString().replaceAll("\u00a0", " ") === wrong + separator)
+        state = "untouched";
+    else if (mode === "late-focus" && delivered && document.activeElement === other &&
+             other.value === "keep" && text === original) state = "untouched";
+    else if (mode === "undo-focus" && document.activeElement === other &&
+        other.value === "keep" && text === fixed) state = "untouched";
+    else if (mode === "undo-caret" && text === fixed && collapsed &&
+             position === fixed.length - 1) state = "untouched";
+    else if (mode === "undo-typing" && matches(fixed + "x")) state = "untouched";
+    else if (document.activeElement === other) {
+        if (other.value === "keep" && (text === original + suffix || text === fixed + suffix))
+            state = "away";
+    } else if (matches(original)) state = delivered ? "released" : "original";
+    else if (matches(fixed)) state = "fixed";
+    else if (mode.startsWith("collision") &&
+             matches(original + (mode === "collision-many" ? "xxx" : "x"))) state = "continued";
+    else if (matches(original + "x") || matches(fixed + "x") || matches(fixed + "ч")) state = "safe";
+    else if (matches(initial)) state = "ready";
+    else if (matches(prefix + wrong)) state = "word";
+    else if (!text.startsWith(prefix)) state = "prefix-changed";
+    else if (text.length > original.length + 1 + suffix.length) state = "extra";
+    else if (text.length < original.length + suffix.length) state = "short";
+    else if (!collapsed) state = "selection " + text.length + " " + position;
+    else if (position !== text.length - suffix.length) state = "cursor";
+    document.title = "LadnoFixture " + state;
+}
+field.addEventListener("input", report);
+other.addEventListener("input", report);
+other.addEventListener("focus", report);
+document.addEventListener("selectionchange", report);
+if (mode === "collapsed") {
+    document.addEventListener("selectionchange", () => {
+        if (!getSelection().isCollapsed) getSelection().collapseToEnd();
+    });
+}
+document.addEventListener("keydown", event => {
+    if (event.key === "F4" && mode === "quick-field") {
+        event.preventDefault();
+        const next = field.cloneNode(true);
+        field.replaceWith(next);
+        field = next;
+        field.addEventListener("input", report);
+        field.focus();
+        getSelection().collapse(field.firstChild.firstChild, field.firstChild.firstChild.length);
+    }
+    if (event.key === "F3" && (mode === "delayed" || mode === "undo-select" || lateSelection)) {
+        event.preventDefault();
+        setTimeout(() => {
+            const node = field.firstChild.firstChild;
+            if (node.length === original.length) {
+                delivered = lateSelection;
+                if (mode === "late-other")
+                    getSelection().setBaseAndExtent(node, prefix.length - wrong.length - 1, node, prefix.length);
+                else if (mode === "late-focus") other.focus();
+                else getSelection().setBaseAndExtent(node, prefix.length, node, original.length);
+                report();
+            }
+        }, lateSelection ? 305 : 12);
+    }
+    if (event.key === "F2") {
+        event.preventDefault();
+        other.focus();
+    }
+});
+report();
+</script>
